@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>家庭理財記帳 · iOS App 互動預覽版</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --subtle: #efeff4;
+      --border: rgba(60, 60, 67, 0.12);
+      --text: #0f172a;
+      --text2: #64748b;
+      --accent: #4f46e5;
+      --green: #059669;
+      --red: #e11d48;
+      --amber: #d97706;
+      --blue: #0284c7;
+      --purple: #7c3aed;
+      --tab-bg: rgba(255, 255, 255, 0.92);
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --subtle: #2c2c2e;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --text2: #94a3b8;
+      --accent: #818cf8;
+      --green: #34d399;
+      --red: #fb7185;
+      --amber: #fbbf24;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --tab-bg: rgba(28, 28, 30, 0.92);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.45;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+    .num { font-variant-numeric: tabular-nums; }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Role Switcher Demo Banner */
+    .role-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--tab-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(8px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .role-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .role-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(79, 70, 229, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .icon-btn {
+      border: none;
+      background: var(--subtle);
+      color: var(--text);
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--subtle);
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text2);
+      padding: 6px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+
+    /* Page Content */
+    .page { padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .page-title { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .year-pill {
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Hero Card */
+    .hero {
+      background: linear-gradient(135deg, #4338ca, #6366f1);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(67, 56, 202, 0.28);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .hero-label { font-size: 13px; opacity: 0.9; font-weight: 600; }
+    .hero-val { font-size: 28px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .hero-pill {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.22); margin-left: 6px;
+    }
+    .hero-btn {
+      border: none; background: #fff; color: #312e81; font-size: 12px; font-weight: 800;
+      padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .hero-foot {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.22);
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
+
+    /* Cards & Grids */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi {
+      background: var(--surface); border-radius: 14px; padding: 13px;
+      border: 1px solid var(--border);
+    }
+    .kpi-t { font-size: 11px; font-weight: 700; color: var(--text2); }
+    .kpi-v { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .kpi-s { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .card {
+      background: var(--surface); border-radius: 16px; padding: 15px;
+      border: 1px solid var(--border);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .card-sub { font-size: 12px; color: var(--text2); font-weight: 600; }
+
+    .alert-card {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .alert-title { font-size: 13px; font-weight: 800; color: var(--amber); margin-bottom: 4px; }
+    .alert-line { font-size: 12px; color: var(--text); }
+
+    /* Rows */
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 11px; border-radius: 12px; background: var(--subtle);
+    }
+    .row-icon {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      font-size: 17px; flex-shrink: 0;
+    }
+    .row-body { flex: 1; min-width: 0; }
+    .row-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .row-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .row-right { text-align: right; flex-shrink: 0; }
+    .row-amt { font-size: 14px; font-weight: 800; }
+    .tag {
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    }
+    .tag-est { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+    .tag-parent { background: rgba(79, 70, 229, 0.16); color: var(--accent); }
+    .tag-self { background: rgba(100, 116, 139, 0.2); color: var(--text2); }
+    .tag-ok { background: rgba(5, 150, 105, 0.18); color: var(--green); }
+    .mini-btn {
+      border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; margin-top: 4px;
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-block {
+      width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Chips */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      border: none; background: var(--surface); color: var(--text2); padding: 5px 11px;
+      border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      border: 1px solid var(--border);
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Donut & Bars */
+    .donut-box { display: flex; align-items: center; gap: 14px; }
+    .legend { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .legend-r { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+
+    /* Key-value rows */
+    .kv { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--text2); }
+    .kv strong { font-variant-numeric: tabular-nums; }
+
+    /* Bottom iOS Tab Bar */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--tab-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .tab-btn {
+      flex: 1; border: none; background: transparent; color: var(--text2);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 2px 0;
+    }
+    .tab-btn.active { color: var(--accent); }
+    .tab-ic { font-size: 19px; line-height: 1.1; }
+
+    /* Modal Sheet */
+    .sheet-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 60;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 480px; background: var(--surface);
+      border-radius: 22px 22px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      max-height: 88vh; overflow-y: auto;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%; height: 42px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--subtle); color: var(--text); font-size: 15px;
+    }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .cat-btn {
+      border: 1.5px solid transparent; background: var(--subtle); border-radius: 10px;
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .cat-btn.active { border-color: var(--accent); background: rgba(79,70,229,0.12); color: var(--accent); }
+
+    .toast {
+      position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 80; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      white-space: nowrap;
+    }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-blue { color: var(--blue); }
+    .c-purple { color: var(--purple); }
+    .c-amber { color: var(--amber); }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Interactive Role & Theme Preview Bar -->
+  <header class="role-bar">
+    <div class="role-top">
+      <span class="role-badge">📱 iOS App 互動預覽（去識別化示範資料）</span>
+      <button type="button" id="btnTheme" class="icon-btn">🌙 深色</button>
+    </div>
+    <div class="seg" id="roleSwitcher">
+      <button type="button" data-role="parent" class="active">👨 爸爸（完整）</button>
+      <button type="button" data-role="son">👦 兒子模式</button>
+      <button type="button" data-role="daughter">👧 女兒模式</button>
+    </div>
+  </header>
+
+  <main id="appRoot" class="page"></main>
+  <nav id="tabBar" class="tab-bar"></nav>
+</div>
+
+<!-- Add Sheet -->
+<div id="modalBg" class="sheet-bg" hidden>
+  <div class="sheet" id="modalContent"></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const EXP_CATS = [
+    { id: '房貸', icon: '🏠', color: '#6366F1' },
+    { id: '生活費', icon: '🛒', color: '#F97316' },
+    { id: '稅費', icon: '🏛️', color: '#EF4444' },
+    { id: '保險', icon: '🛡️', color: '#14B8A6' },
+    { id: '教育', icon: '📚', color: '#3B82F6' },
+    { id: '旅遊活動', icon: '✈️', color: '#EC4899' },
+    { id: '年節', icon: '🎁', color: '#F59E0B' },
+    { id: '還款', icon: '↩️', color: '#8B5CF6' },
+    { id: '其他', icon: '📦', color: '#64748B' },
+  ];
+  const CHILD_CATS = [
+    { id: '餐飲飲食', icon: '🍜', color: '#F97316' },
+    { id: '交通出行', icon: '🚇', color: '#3B82F6' },
+    { id: '日常用品', icon: '🛍️', color: '#EC4899' },
+    { id: '學習書籍', icon: '📚', color: '#6366F1' },
+    { id: '運動娛樂', icon: '🏃', color: '#14B8A6' },
+    { id: '醫療保健', icon: '💊', color: '#EF4444' },
+    { id: '其他', icon: '📦', color: '#64748B' },
+  ];
+
+  // 100% Anonymized Demo Data mirroring all 6 modules
+  const state = {
+    theme: 'light',
+    role: 'parent',
+    parentTab: 0,
+    childTab: 0,
+    rocYear: 115,
+    ledgerSub: 0, // 0=年度帳本, 1=每月零花, 2=子女請款
+    ledgerMonth: 11,
+    ledgerStatus: 'all', // all | actual | est
+    assetsSub: 0, // 0=房貸, 1=ETF
+    planSub: 0, // 0=稅務, 1=年終, 2=退休
+    childMonth: 11,
+    childPayerFilter: 'all',
+    parentChildFilter: 'all',
+    entries: [
+      // ROC 115 Actuals (sample)
+      { id: 'e1', yr: 115, m: 11, date: '2026-11-05', title: '每月固定薪資', kind: 'income', amount: 72000, cat: '其他', isEst: false, note: '固定入帳' },
+      { id: 'e2', yr: 115, m: 11, date: '2026-11-10', title: '房貸支出（主貸＋增貸）', kind: 'expense', amount: 68500, cat: '房貸', isEst: false, note: '兩筆合計' },
+      { id: 'e3', yr: 115, m: 11, date: '2026-11-15', title: '店面租金收入', kind: 'income', amount: 28000, cat: '其他', isEst: false, note: '每月房租' },
+      { id: 'e4', yr: 115, m: 11, date: '2026-11-18', title: '地價稅', kind: 'expense', amount: 4250, cat: '稅費', isEst: false, note: '11月繳納' },
+      { id: 'e5', yr: 115, m: 11, date: '2026-11-28', title: '家庭生活費', kind: 'expense', amount: 42800, cat: '生活費', isEst: false, note: '來自每月零花' },
+      { id: 'e6', yr: 115, m: 11, date: '2026-11-28', title: '兒子生活費', kind: 'expense', amount: 3450, cat: '生活費', isEst: true, note: '即時連動：共 2 筆（待月底匯款）' },
+      { id: 'e7', yr: 115, m: 11, date: '2026-11-28', title: '女兒生活費', kind: 'expense', amount: 2680, cat: '生活費', isEst: true, note: '即時連動：共 2 筆（待月底匯款）' },
+      { id: 'e8', yr: 115, m: 2, date: '2026-02-10', title: '年度年終獎金', kind: 'income', amount: 1650000, cat: '其他', isEst: false, note: '實發獎金' },
+      { id: 'e9', yr: 115, m: 2, date: '2026-02-10', title: '年終預扣稅 (5%)', kind: 'expense', amount: 82500, cat: '稅費', isEst: false, note: '自動估算' },
+      { id: 'e10', yr: 115, m: 2, date: '2026-02-12', title: '過年紅包與送禮', kind: 'expense', amount: 60400, cat: '年節', isEst: false, note: '紅包＋禮盒' },
+      { id: 'e11', yr: 115, m: 5, date: '2026-05-20', title: '綜合所得稅＋房屋稅', kind: 'expense', amount: 188400, cat: '稅費', isEst: false, note: '年度報稅' },
+      { id: 'e12', yr: 115, m: 6, date: '2026-06-15', title: '全家年度保險費', kind: 'expense', amount: 96000, cat: '保險', isEst: false, note: '年繳' },
+      { id: 'e13', yr: 115, m: 7, date: '2026-07-18', title: '暑假家族旅遊', kind: 'expense', amount: 145000, cat: '旅遊活動', isEst: false, note: '日本五天四夜' },
+      { id: 'e14', yr: 115, m: 9, date: '2026-09-08', title: '學期學雜費', kind: 'expense', amount: 46000, cat: '教育', isEst: false, note: '開學註冊' },
+      // ROC 116 Estimates (marked isEst: true)
+      { id: 'f1', yr: 116, m: 1, date: '2027-01-05', title: '每月固定薪資', kind: 'income', amount: 73500, cat: '其他', isEst: true, note: '116 預估' },
+      { id: 'f2', yr: 116, m: 1, date: '2027-01-10', title: '房貸支出（主貸＋增貸）', kind: 'expense', amount: 68500, cat: '房貸', isEst: true, note: '116 預估' },
+      { id: 'f3', yr: 116, m: 1, date: '2027-01-15', title: '高息 ETF 季配息', kind: 'dividend', amount: 185000, cat: '其他', isEst: true, note: '現金股利' },
+      { id: 'f4', yr: 116, m: 2, date: '2027-02-10', title: '預估年終獎金', kind: 'income', amount: 1800000, cat: '其他', isEst: true, note: '116 預估' },
+      { id: 'f5', yr: 116, m: 2, date: '2027-02-12', title: 'ETF 再投入加碼', kind: 'investment', amount: 420000, cat: '其他', isEst: true, note: '複利滾存' },
+      { id: 'f6', yr: 116, m: 11, date: '2027-11-10', title: '房貸支出（主貸＋增貸）', kind: 'expense', amount: 68500, cat: '房貸', isEst: true, note: '116 預估' },
+    ],
+    childExpenses: [
+      { id: 'c1', owner: 'son', yr: 115, m: 11, date: '2026-11-26', title: '大學交通月票與高鐵', amount: 2250, cat: '交通出行', payer: 'parentPaid', settled: false, note: '通勤' },
+      { id: 'c2', owner: 'son', yr: 115, m: 11, date: '2026-11-28', title: '系上參考書與文具', amount: 1200, cat: '學習書籍', payer: 'parentPaid', settled: false, note: '微積分用書' },
+      { id: 'c3', owner: 'son', yr: 115, m: 11, date: '2026-11-27', title: '和同學看電影聚餐', amount: 650, cat: '運動娛樂', payer: 'selfPaid', settled: false, note: '自己出錢（爸爸看不到）' },
+      { id: 'c4', owner: 'daughter', yr: 115, m: 11, date: '2026-11-25', title: '英文檢定報名與教材', amount: 1800, cat: '學習書籍', payer: 'parentPaid', settled: false, note: '檢定費用' },
+      { id: 'c5', owner: 'daughter', yr: 115, m: 11, date: '2026-11-28', title: '學校午餐與晚餐', amount: 880, cat: '餐飲飲食', payer: 'parentPaid', settled: false, note: '本週餐費' },
+      { id: 'c6', owner: 'daughter', yr: 115, m: 11, date: '2026-11-28', title: '買手搖飲與貼紙', amount: 240, cat: '日常用品', payer: 'selfPaid', settled: false, note: '私人零花（爸爸看不到）' },
+    ],
+    allowances: [
+      { m: 9, cash: 19200, card: 21500 },
+      { m: 10, cash: 21000, card: 25400 },
+      { m: 11, cash: 18800, card: 24000 },
+    ],
+    loans: [
+      { name: '主房屋貸款', bank: '範例銀行 A', period: '第 79 / 360 期', rate: '2.35%', pmt: 48200, prin: 27800, intr: 20400, bal: 11850000, passbook: 85000, prepayCount: 6 },
+      { name: '房屋增貸額度', bank: '範例銀行 B', period: '第 30 / 300 期', rate: '2.42%', pmt: 20300, prin: 11700, intr: 8600, bal: 4220000, passbook: 6500, prepayCount: 0 },
+    ],
+    etfs: [
+      { ticker: '00795B', name: '美國公債 20 年', owner: '配偶帳戶', lots: 10, cost: 296400, val: 284000, div: 25480 },
+      { ticker: '00919', name: '台灣精選高息', owner: '家庭主力', lots: 120, cost: 2784000, val: 2964000, div: 185000 },
+      { ticker: '00830', name: '費城半導體', owner: '家庭主力', lots: 50, cost: 2250000, val: 2410000, div: 75000 },
+    ],
+    specialLists: [
+      { title: '115 年度春節紅包', kind: '過年紅包', icon: '🧧', total: 52000, items: 9, target: 0 },
+      { title: '115 年度春節送禮', kind: '春節送禮', icon: '🎁', total: 8400, items: 20, target: 0 },
+      { title: '115 過年採購與聚餐', kind: '過年支出', icon: '🏮', total: 19800, items: 6, target: 0 },
+      { title: '116 補憑證一覽表', kind: '補憑證清單', icon: '🧾', total: 42000, items: 4, target: 58000 },
+    ],
+  };
+
+  function fmt(n) {
+    const r = Math.round(n);
+    return (r < 0 ? '-NT$ ' : 'NT$ ') + Math.abs(r).toLocaleString('zh-TW');
+  }
+  function sfmt(n) {
+    const r = Math.round(n);
+    if (r > 0) return '+NT$ ' + r.toLocaleString('zh-TW');
+    if (r < 0) return '-NT$ ' + Math.abs(r).toLocaleString('zh-TW');
+    return 'NT$ 0';
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.hidden = true; }, 2800);
+  }
+
+  function syncChildToLedger(owner, yr, m) {
+    const items = state.childExpenses.filter(c => c.owner === owner && c.payer === 'parentPaid' && c.yr === yr && c.m === m);
+    if (items.length === 0) return;
+    const total = items.reduce((s, i) => s + i.amount, 0);
+    const allSettled = items.every(i => i.settled);
+    const title = owner === 'son' ? '兒子生活費' : '女兒生活費';
+    const existing = state.entries.find(e => e.yr === yr && e.m === m && e.title === title);
+    const note = `即時連動：共 ${items.length} 筆（${allSettled ? '已匯款結清' : '待月底匯款'}）`;
+    if (existing) {
+      existing.amount = total;
+      existing.note = note;
+      existing.isEst = !allSettled;
+    } else {
+      state.entries.unshift({
+        id: 'auto_' + Date.now(),
+        yr, m, date: `${yr + 1911}-${String(m).padStart(2, '0')}-28`,
+        title, kind: 'expense', amount: total, cat: '生活費', isEst: !allSettled, note
+      });
+    }
+  }
+
+  function buildDonutSvg(items, total) {
+    const r = 46, c = 2 * Math.PI * r;
+    let off = 0;
+    const segs = items.map(it => {
+      const len = total > 0 ? Math.max(2, (it.val / total) * c - 2) : 0;
+      const svg = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${it.color}" stroke-width="15" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)" />`;
+      off += (it.val / total) * c;
+      return svg;
+    }).join('');
+    return `<svg width="116" height="116" viewBox="0 0 120 120" style="flex-shrink:0">
+      <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--subtle)" stroke-width="15" />
+      ${segs}
+      <text x="60" y="57" text-anchor="middle" font-size="10" fill="var(--text2)" font-weight="700">總計</text>
+      <text x="60" y="72" text-anchor="middle" font-size="11" fill="var(--text)" font-weight="800">${Math.round(total/10000*10)/10}萬</text>
+    </svg>`;
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById('tabBar');
+    if (state.role === 'parent') {
+      const tabs = [
+        ['📊', '總覽'],
+        ['📒', '帳本與零花'],
+        ['🏠', '房貸與投資'],
+        ['🎁', '專項清單'],
+        ['🏛️', '稅務與退休'],
+      ];
+      bar.innerHTML = tabs.map((t, i) => `
+        <button class="tab-btn ${state.parentTab === i ? 'active' : ''}" data-ptab="${i}">
+          <span class="tab-ic">${t[0]}</span><span>${t[1]}</span>
+        </button>`).join('');
+      bar.querySelectorAll('button').forEach(b => b.onclick = () => { state.parentTab = Number(b.dataset.ptab); render(); });
+    } else {
+      const tabs = [['➕', '零用錢記帳'], ['📊', '消費統計']];
+      bar.innerHTML = tabs.map((t, i) => `
+        <button class="tab-btn ${state.childTab === i ? 'active' : ''}" data-ctab="${i}">
+          <span class="tab-ic">${t[0]}</span><span>${t[1]}</span>
+        </button>`).join('');
+      bar.querySelectorAll('button').forEach(b => b.onclick = () => { state.childTab = Number(b.dataset.ctab); render(); });
+    }
+  }
+
+  function renderParentOverview(root) {
+    const yrEntries = state.entries.filter(e => e.yr === state.rocYear);
+    const inc = yrEntries.filter(e => e.kind === 'income').reduce((s, e) => s + e.amount, 0);
+    const exp = yrEntries.filter(e => e.kind === 'expense').reduce((s, e) => s + e.amount, 0);
+    const div = yrEntries.filter(e => e.kind === 'dividend').reduce((s, e) => s + e.amount, 0);
+    const inv = yrEntries.filter(e => e.kind === 'investment').reduce((s, e) => s + e.amount, 0);
+    const estCount = yrEntries.filter(e => e.isEst).length;
+    const net = inc - exp;
+
+    const byCat = EXP_CATS.map(c => ({
+      ...c,
+      val: yrEntries.filter(e => e.kind === 'expense' && e.cat === c.id).reduce((s, e) => s + e.amount, 0)
+    })).filter(c => c.val > 0).sort((a, b) => b.val - a.val);
+
+    const shortfall = state.loans.filter(l => l.passbook < l.pmt);
+    const sonPending = state.childExpenses.filter(c => c.owner === 'son' && c.payer === 'parentPaid' && !c.settled).reduce((s, c) => s + c.amount, 0);
+    const dauPending = state.childExpenses.filter(c => c.owner === 'daughter' && c.payer === 'parentPaid' && !c.settled).reduce((s, c) => s + c.amount, 0);
+
+    root.innerHTML = `
+      <div class="page-head">
+        <h1 class="page-title">家庭財務總覽</h1>
+        <button class="year-pill" id="btnSwitchYear">民國 ${state.rocYear} 年 ▾</button>
+      </div>
+
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">民國 ${state.rocYear} 年度收支淨結餘 ${estCount > 0 ? `<span class="hero-pill">含 ${estCount} 筆預估</span>` : ''}</div>
+            <div class="hero-val num">${sfmt(net)}</div>
+          </div>
+          <button class="hero-btn" id="btnHeroAdd">＋ 記一筆</button>
+        </div>
+        <div class="hero-foot">
+          <div>期末累計現金（扣投入）<br><strong class="num" style="font-size:14px">${fmt(net - inv)}</strong></div>
+          <button class="icon-btn" id="btnGoChildLive" style="background:rgba(255,255,255,0.2);color:#fff">子女待匯 ${fmt(sonPending + dauPending)} ›</button>
+        </div>
+      </div>
+
+      ${shortfall.length ? `
+        <div class="alert-card" id="btnJumpLoan">
+          <div class="alert-title">⚠️ 房貸扣款存摺餘額提醒（點擊查看 ›）</div>
+          ${shortfall.map(l => `<div class="alert-line">• ${l.name}：本期應繳 ${fmt(l.pmt)}，存摺尚缺 <strong class="c-red">${fmt(l.pmt - l.passbook)}</strong></div>`).join('')}
+        </div>` : ''}
+
+      <div class="grid2">
+        <div class="kpi"><div class="kpi-t">年度總收入</div><div class="kpi-v num c-green">${fmt(inc)}</div><div class="kpi-s">薪資、房租與獎金</div></div>
+        <div class="kpi"><div class="kpi-t">年度總支出</div><div class="kpi-v num c-red">${fmt(exp)}</div><div class="kpi-s">9 大分類合計</div></div>
+        <div class="kpi"><div class="kpi-t">年度現金股利</div><div class="kpi-v num c-blue">${fmt(div)}</div><div class="kpi-s">獨立追蹤配息</div></div>
+        <div class="kpi"><div class="kpi-t">年度投資投入</div><div class="kpi-v num c-purple">${fmt(inv)}</div><div class="kpi-s">再投入 ETF 資產</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">年度支出分類佔比</h3><span class="card-sub num">${fmt(exp)}</span></div>
+        <div class="donut-box">
+          ${buildDonutSvg(byCat, exp)}
+          <div class="legend">
+            ${byCat.slice(0, 5).map(c => `<div class="legend-r"><span><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.id}</span><strong class="num">${(c.val / Math.max(1, exp) * 100).toFixed(1)}%</strong></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnSwitchYear').onclick = () => { state.rocYear = state.rocYear === 115 ? 116 : 115; render(); };
+    document.getElementById('btnHeroAdd').onclick = () => openParentAddModal();
+    document.getElementById('btnGoChildLive').onclick = () => { state.parentTab = 1; state.ledgerSub = 2; render(); };
+    const jl = document.getElementById('btnJumpLoan');
+    if (jl) jl.onclick = () => { state.parentTab = 2; state.assetsSub = 0; render(); };
+  }
+
+  function renderParentLedger(root) {
+    let bodyHtml = '';
+    if (state.ledgerSub === 0) {
+      const items = state.entries.filter(e =>
+        e.yr === state.rocYear &&
+        (state.ledgerMonth === 0 || e.m === state.ledgerMonth) &&
+        (state.ledgerStatus === 'all' || (state.ledgerStatus === 'actual' ? !e.isEst : e.isEst))
+      );
+      bodyHtml = `
+        <div class="chips">
+          <button class="chip ${state.ledgerMonth === 0 ? 'active' : ''}" data-lm="0">全年</button>
+          ${[1,2,5,6,7,9,11].map(m => `<button class="chip ${state.ledgerMonth === m ? 'active' : ''}" data-lm="${m}">${m}月</button>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div class="seg" style="flex:1">
+            <button data-ls="all" class="${state.ledgerStatus==='all'?'active':''}">全部</button>
+            <button data-ls="actual" class="${state.ledgerStatus==='actual'?'active':''}">僅實際</button>
+            <button data-ls="est" class="${state.ledgerStatus==='est'?'active':''}">僅預估</button>
+          </div>
+          <button class="icon-btn btn-accent" id="btnAddEntry">＋ 記一筆</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">民國 ${state.rocYear} 年明細</h3><span class="card-sub">${items.length} 筆</span></div>
+          <div class="list">
+            ${items.length === 0 ? '<div style="text-align:center;color:var(--text2);padding:20px;font-size:13px">尚無符合條件的紀錄</div>' :
+              items.map(e => {
+                const c = EXP_CATS.find(x => x.id === e.cat) || EXP_CATS[8];
+                const isPos = e.kind === 'income' || e.kind === 'dividend';
+                return `<div class="row">
+                  <div class="row-icon" style="background:${c.color}22">${isPos ? '💰' : c.icon}</div>
+                  <div class="row-body">
+                    <div class="row-title">${e.title} ${e.isEst ? '<span class="tag tag-est">預估</span>' : ''}</div>
+                    <div class="row-meta">${e.m}月 · ${e.kind === 'expense' ? e.cat : (e.kind==='dividend'?'股利':e.kind==='investment'?'投入':'收入')} ${e.note ? '· ' + e.note : ''}</div>
+                  </div>
+                  <div class="row-right">
+                    <div class="row-amt num ${isPos ? 'c-green' : 'c-red'}">${isPos ? '+' : '-'}${fmt(e.amount)}</div>
+                    ${e.isEst ? `<button class="mini-btn btn-green" data-confirm-est="${e.id}">轉為實際</button>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+          </div>
+        </div>`;
+    } else if (state.ledgerSub === 1) {
+      const avg = Math.round(state.allowances.reduce((s, a) => s + a.cash + a.card, 0) / state.allowances.length);
+      bodyHtml = `
+        <div class="grid2">
+          <div class="kpi"><div class="kpi-t">累計月平均零花</div><div class="kpi-v num c-amber">${fmt(avg)}</div><div class="kpi-s">現金＋刷卡</div></div>
+          <div class="kpi"><div class="kpi-t">11月現金 / 刷卡</div><div class="kpi-v num">${fmt(42800)}</div><div class="kpi-s">現 18,800 · 卡 24,000</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">每月零花一覽表（現金 vs 刷卡）</h3></div>
+          <div class="list">
+            ${state.allowances.map(a => `
+              <div class="row">
+                <div class="row-icon" style="background:rgba(249,115,22,0.16)">💳</div>
+                <div class="row-body">
+                  <div class="row-title">${a.m} 月純零用支出</div>
+                  <div class="row-meta num">現金 ${fmt(a.cash)} · 刷卡 ${fmt(a.card)}</div>
+                </div>
+                <div class="row-right"><div class="row-amt num">${fmt(a.cash + a.card)}</div></div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      // Parent Live Child Reimbursement Feed (STRICTLY parentPaid ONLY!)
+      const sonItems = state.childExpenses.filter(c => c.owner === 'son' && c.payer === 'parentPaid' && c.m === 11);
+      const dauItems = state.childExpenses.filter(c => c.owner === 'daughter' && c.payer === 'parentPaid' && c.m === 11);
+      const sonTotal = sonItems.reduce((s, c) => s + c.amount, 0);
+      const sonUnsettled = sonItems.filter(c => !c.settled).reduce((s, c) => s + c.amount, 0);
+      const dauTotal = dauItems.reduce((s, c) => s + c.amount, 0);
+      const dauUnsettled = dauItems.filter(c => !c.settled).reduce((s, c) => s + c.amount, 0);
+      const feed = state.childExpenses.filter(c =>
+        c.payer === 'parentPaid' && c.m === 11 &&
+        (state.parentChildFilter === 'all' || c.owner === state.parentChildFilter)
+      );
+
+      bodyHtml = `
+        <div class="grid2">
+          <div class="kpi">
+            <div class="kpi-t">👦 兒子本月請款（爸爸付）</div>
+            <div class="kpi-v num c-blue">${fmt(sonTotal)}</div>
+            <div class="kpi-s">${sonItems.length} 筆 · 已自動連動至 11 月生活費</div>
+            ${sonUnsettled > 0
+              ? `<button class="mini-btn btn-green" style="width:100%;padding:7px;margin-top:8px" data-settle="son">月底匯款結算</button>`
+              : `<div class="tag tag-ok" style="text-align:center;margin-top:8px;padding:4px">✓ 本月已匯款結清</div>`}
+          </div>
+          <div class="kpi">
+            <div class="kpi-t">👧 女兒本月請款（爸爸付）</div>
+            <div class="kpi-v num" style="color:#ec4899">${fmt(dauTotal)}</div>
+            <div class="kpi-s">${dauItems.length} 筆 · 已自動連動至 11 月生活費</div>
+            ${dauUnsettled > 0
+              ? `<button class="mini-btn btn-green" style="width:100%;padding:7px;margin-top:8px" data-settle="daughter">月底匯款結算</button>`
+              : `<div class="tag tag-ok" style="text-align:center;margin-top:8px;padding:4px">✓ 本月已匯款結清</div>`}
+          </div>
+        </div>
+        <div class="seg">
+          <button data-pcf="all" class="${state.parentChildFilter==='all'?'active':''}">全部子女</button>
+          <button data-pcf="son" class="${state.parentChildFilter==='son'?'active':''}">僅看兒子</button>
+          <button data-pcf="daughter" class="${state.parentChildFilter==='daughter'?'active':''}">僅看女兒</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">即時請款明細（僅顯示「爸爸付」）</h3>
+            <span class="card-sub">${feed.length} 筆</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:11px;color:var(--text2)">🔒 兒子與女兒選「自己付」的私人紀錄已自動隱藏，你完全看不到！試著切到上方「兒子模式」記一筆測試即時連動。</p>
+          <div class="list">
+            ${feed.map(c => {
+              const cat = CHILD_CATS.find(x => x.id === c.cat) || CHILD_CATS[6];
+              return `<div class="row">
+                <div class="row-icon" style="background:${cat.color}22">${cat.icon}</div>
+                <div class="row-body">
+                  <div class="row-title">${c.title} <span class="tag tag-parent">${c.owner==='son'?'兒子':'女兒'}</span> ${c.settled ? '<span class="tag tag-ok">已匯款</span>' : ''}</div>
+                  <div class="row-meta">${c.date} · ${c.cat} ${c.note ? '· ' + c.note : ''}</div>
+                </div>
+                <div class="row-right"><div class="row-amt num c-blue">${fmt(c.amount)}</div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    root.innerHTML = `
+      <div class="page-head">
+        <h1 class="page-title">${state.ledgerSub===0?'年度收支帳本':state.ledgerSub===1?'每月零花一覽':'子女即時請款'}</h1>
+        <button class="year-pill" id="btnSwitchYear2">民國 ${state.rocYear} 年 ▾</button>
+      </div>
+      <div class="seg">
+        <button data-lsub="0" class="${state.ledgerSub===0?'active':''}">年度帳本</button>
+        <button data-lsub="1" class="${state.ledgerSub===1?'active':''}">每月零花</button>
+        <button data-lsub="2" class="${state.ledgerSub===2?'active':''}">子女請款 🔴</button>
+      </div>
+      ${bodyHtml}
+    `;
+
+    document.getElementById('btnSwitchYear2').onclick = () => { state.rocYear = state.rocYear === 115 ? 116 : 115; render(); };
+    root.querySelectorAll('[data-lsub]').forEach(b => b.onclick = () => { state.ledgerSub = Number(b.dataset.lsub); render(); });
+    root.querySelectorAll('[data-lm]').forEach(b => b.onclick = () => { state.ledgerMonth = Number(b.dataset.lm); render(); });
+    root.querySelectorAll('[data-ls]').forEach(b => b.onclick = () => { state.ledgerStatus = b.dataset.ls; render(); });
+    root.querySelectorAll('[data-pcf]').forEach(b => b.onclick = () => { state.parentChildFilter = b.dataset.pcf; render(); });
+    const addBtn = document.getElementById('btnAddEntry');
+    if (addBtn) addBtn.onclick = () => openParentAddModal();
+    root.querySelectorAll('[data-confirm-est]').forEach(b => b.onclick = () => {
+      const target = state.entries.find(e => e.id === b.dataset.confirmEst);
+      if (target) { target.isEst = false; toast(`已將「${target.title}」轉為實際入帳！`); render(); }
+    });
+    root.querySelectorAll('[data-settle]').forEach(b => b.onclick = () => {
+      const owner = b.dataset.settle;
+      state.childExpenses.forEach(c => { if (c.owner === owner && c.payer === 'parentPaid' && c.m === 11) c.settled = true; });
+      syncChildToLedger(owner, 115, 11);
+      toast(`已完成${owner==='son'?'兒子':'女兒'} 11 月匯款結算，並更新年度帳本！`);
+      render();
+    });
+  }
+
+  function renderParentAssets(root) {
+    const content = state.assetsSub === 0 ? `
+      <div class="grid2">
+        <div class="kpi"><div class="kpi-t">本期房貸月付合計</div><div class="kpi-v num" style="color:var(--accent)">${fmt(68500)}</div><div class="kpi-s">主貸＋增貸</div></div>
+        <div class="kpi"><div class="kpi-t">剩餘本金總額</div><div class="kpi-v num">1,607萬</div><div class="kpi-s">兩筆貸款合計</div></div>
+      </div>
+      ${state.loans.map(l => {
+        const diff = l.passbook - l.pmt;
+        return `<div class="card">
+          <div class="card-head"><h3 class="card-title">${l.name}</h3><span class="card-sub">${l.rate}</span></div>
+          <div class="kv"><span>銀行與期數</span><strong>${l.bank} · ${l.period}</strong></div>
+          <div class="kv"><span>本期應繳（本金／利息）</span><strong>${fmt(l.pmt)}（${Math.round(l.prin/1000)}k / ${Math.round(l.intr/1000)}k）</strong></div>
+          <div class="kv"><span>剩餘本金餘額</span><strong>${fmt(l.bal)}</strong></div>
+          <div class="kv"><span>扣款存摺餘額</span><strong class="${diff>=0?'c-green':'c-red'}">${fmt(l.passbook)}（${diff>=0?'餘額充足':'尚缺 ' + fmt(-diff)}）</strong></div>
+        </div>`;
+      }).join('')}
+    ` : `
+      <div class="grid2">
+        <div class="kpi"><div class="kpi-t">總市值</div><div class="kpi-v num">565.8萬</div><div class="kpi-s">共 3 檔 ETF</div></div>
+        <div class="kpi"><div class="kpi-t">含息總損益</div><div class="kpi-v num c-green">+NT$ 613,080</div><div class="kpi-s">累計配息 28.5萬</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">ETF 持股與配息</h3></div>
+        <div class="list">
+          ${state.etfs.map(e => {
+            const ret = e.val - e.cost + e.div;
+            return `<div class="row">
+              <div class="row-icon" style="background:rgba(2,132,199,0.16)">📈</div>
+              <div class="row-body">
+                <div class="row-title">${e.ticker} ${e.name}</div>
+                <div class="row-meta">${e.owner} · ${e.lots} 張 · 累計配息 ${fmt(e.div)}</div>
+              </div>
+              <div class="row-right"><div class="row-amt num ${ret>=0?'c-green':'c-red'}">${sfmt(ret)}</div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+
+    root.innerHTML = `
+      <div class="page-head"><h1 class="page-title">房貸與投資</h1></div>
+      <div class="seg">
+        <button data-asub="0" class="${state.assetsSub===0?'active':''}">房貸與增貸</button>
+        <button data-asub="1" class="${state.assetsSub===1?'active':''}">ETF 持股配息</button>
+      </div>
+      ${content}
+    `;
+    root.querySelectorAll('[data-asub]').forEach(b => b.onclick = () => { state.assetsSub = Number(b.dataset.asub); render(); });
+  }
+
+  function renderParentLists(root) {
+    root.innerHTML = `
+      <div class="page-head"><h1 class="page-title">年節與專項清單</h1></div>
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">4 大專項清單範本</h3><span class="card-sub">可一鍵寫入年度帳本</span></div>
+        <div class="list">
+          ${state.specialLists.map(s => `
+            <div class="row">
+              <div class="row-icon" style="background:rgba(79,70,229,0.12)">${s.icon}</div>
+              <div class="row-body">
+                <div class="row-title">${s.title}</div>
+                <div class="row-meta">${s.kind} · ${s.items} 項 ${s.target ? `· <span class="c-red">尚缺 ${fmt(s.target - s.total)}</span>` : ''}</div>
+              </div>
+              <div class="row-right"><div class="row-amt num">${fmt(s.total)}</div></div>
+            </div>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderParentPlanning(root) {
+    let body = '';
+    if (state.planSub === 0) {
+      body = `
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">116 年度稅費總覽</h3><span class="card-sub c-red num">${fmt(218500)}</span></div>
+          <div class="kv"><span>綜所稅應補（已扣年終預扣 5%）</span><strong>${fmt(165200)}</strong></div>
+          <div class="kv"><span>股利稅（合併 vs 分開 28% 自動比價）</span><strong class="c-green">建議合併計稅，省 923 元</strong></div>
+          <div class="kv"><span>房屋稅合計（5 月繳納）</span><strong>${fmt(48539)}</strong></div>
+          <div class="kv"><span>地價稅合計（11 月繳納）</span><strong>${fmt(4250)}</strong></div>
+          <div class="kv"><span>扣除方式自動判斷</span><strong>列舉扣除（優於標準 272,000）</strong></div>
+        </div>`;
+    } else if (state.planSub === 1) {
+      body = `
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">歷年年終獎金統計</h3><span class="card-sub">扣 5% 預扣</span></div>
+          ${[[115, 1650000], [114, 1780000], [113, 1920000], [112, 1480000]].map(([y, v]) => `
+            <div class="kv"><span>民國 ${y} 年</span><strong>${fmt(v)}（實領 ${fmt(v*0.95)}）</strong></div>`).join('')}
+        </div>`;
+    } else {
+      body = `
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">65 歲勞保＋勞退退休試算</h3><span class="card-sub c-green">合併月領</span></div>
+          <div class="kv"><span>預估退休合併月領</span><strong class="c-green" style="font-size:16px">${fmt(76800)} / 月</strong></div>
+          <div class="kv"><span>勞保年金擇優（B 式優於 A 式）</span><strong>${fmt(27450)} / 月</strong></div>
+          <div class="kv"><span>勞退新制屆退累積總額（5.85%）</span><strong>${fmt(8880000)}</strong></div>
+          <div class="kv"><span>勞退舊制結清試算</span><strong>${fmt(1547200)}</strong></div>
+        </div>`;
+    }
+    root.innerHTML = `
+      <div class="page-head"><h1 class="page-title">稅務與退休試算</h1></div>
+      <div class="seg">
+        <button data-psub="0" class="${state.planSub===0?'active':''}">綜所／房地稅</button>
+        <button data-psub="1" class="${state.planSub===1?'active':''}">歷年年終</button>
+        <button data-psub="2" class="${state.planSub===2?'active':''}">勞保勞退</button>
+      </div>
+      ${body}
+    `;
+    root.querySelectorAll('[data-psub]').forEach(b => b.onclick = () => { state.planSub = Number(b.dataset.psub); render(); });
+  }
+
+  function renderChildView(root) {
+    const owner = state.role;
+    const who = owner === 'son' ? '兒子' : '女兒';
+    const mine = state.childExpenses.filter(c => c.owner === owner && c.m === state.childMonth);
+    const parentPaid = mine.filter(c => c.payer === 'parentPaid');
+    const selfPaid = mine.filter(c => c.payer === 'selfPaid');
+    const pTotal = parentPaid.reduce((s, c) => s + c.amount, 0);
+    const pUnsettled = parentPaid.filter(c => !c.settled).reduce((s, c) => s + c.amount, 0);
+    const sTotal = selfPaid.reduce((s, c) => s + c.amount, 0);
+
+    if (state.childTab === 0) {
+      const visible = state.childPayerFilter === 'all' ? mine : mine.filter(c => c.payer === state.childPayerFilter);
+      root.innerHTML = `
+        <div class="page-head">
+          <h1 class="page-title">${who}的記帳本</h1>
+          <span class="year-pill">民國 115 年 11 月</span>
+        </div>
+
+        <div class="grid2">
+          <div class="hero" style="padding:14px;border-radius:16px">
+            <div class="hero-label" style="font-size:11px">🔄 爸爸付（月底請款）</div>
+            <div class="hero-val num" style="font-size:20px">${fmt(pTotal)}</div>
+            <div style="font-size:11px;opacity:.9;margin-top:4px">${pUnsettled > 0 ? '待匯款 ' + fmt(pUnsettled) : '✓ 本月已結清'}</div>
+          </div>
+          <div class="kpi" style="border-radius:16px">
+            <div class="kpi-t">🔒 自己付（私人）</div>
+            <div class="kpi-v num" style="font-size:20px">${fmt(sTotal)}</div>
+            <div class="kpi-s">僅自己可見，爸爸看不到</div>
+          </div>
+        </div>
+
+        <button class="btn-block btn-accent" id="btnChildAdd">＋ 記一筆消費（爸爸付 ／ 自己付）</button>
+
+        <div class="seg">
+          <button data-cpf="all" class="${state.childPayerFilter==='all'?'active':''}">全部 (${mine.length})</button>
+          <button data-cpf="parentPaid" class="${state.childPayerFilter==='parentPaid'?'active':''}">爸爸付</button>
+          <button data-cpf="selfPaid" class="${state.childPayerFilter==='selfPaid'?'active':''}">🔒 自己付</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">本月消費明細</h3><span class="card-sub">僅顯示${who}自己</span></div>
+          <div class="list">
+            ${visible.map(c => {
+              const cat = CHILD_CATS.find(x => x.id === c.cat) || CHILD_CATS[6];
+              return `<div class="row">
+                <div class="row-icon" style="background:${cat.color}22">${cat.icon}</div>
+                <div class="row-body">
+                  <div class="row-title">${c.title}
+                    <span class="tag ${c.payer==='parentPaid'?'tag-parent':'tag-self'}">${c.payer==='parentPaid'?'爸爸付':'🔒 自己付'}</span>
+                    ${c.payer==='parentPaid' && c.settled ? '<span class="tag tag-ok">已匯款</span>' : ''}
+                  </div>
+                  <div class="row-meta">${c.date} · ${c.cat} ${c.note ? '· ' + c.note : ''}</div>
+                </div>
+                <div class="row-right"><div class="row-amt num ${c.payer==='parentPaid'?'c-blue':''}">${fmt(c.amount)}</div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('btnChildAdd').onclick = () => openChildAddModal(owner);
+      root.querySelectorAll('[data-cpf]').forEach(b => b.onclick = () => { state.childPayerFilter = b.dataset.cpf; render(); });
+    } else {
+      const total = pTotal + sTotal;
+      const byCat = CHILD_CATS.map(c => ({
+        ...c, val: mine.filter(x => x.cat === c.id).reduce((s, x) => s + x.amount, 0)
+      })).filter(c => c.val > 0).sort((a, b) => b.val - a.val);
+      root.innerHTML = `
+        <div class="page-head"><h1 class="page-title">${who}的消費統計</h1></div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">本月分類佔比</h3><span class="card-sub num">${fmt(total)}</span></div>
+          <div class="donut-box">
+            ${buildDonutSvg(byCat, total)}
+            <div class="legend">
+              ${byCat.map(c => `<div class="legend-r"><span><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.id}</span><strong class="num">${fmt(c.val)}</strong></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function openChildAddModal(owner) {
+    let payer = 'parentPaid';
+    let cat = '餐飲飲食';
+    const bg = document.getElementById('modalBg');
+    const box = document.getElementById('modalContent');
+    bg.hidden = false;
+
+    function draw() {
+      box.innerHTML = `
+        <div class="sheet-head">
+          <h3 style="margin:0;font-size:17px">新增零用錢消費（${owner==='son'?'兒子':'女兒'}）</h3>
+          <button class="icon-btn" id="mClose">✕</button>
+        </div>
+        <div class="field">
+          <label>這筆花費由誰負擔？</label>
+          <div class="seg">
+            <button type="button" data-mp="parentPaid" class="${payer==='parentPaid'?'active':''}">🔄 爸爸付（請款）</button>
+            <button type="button" data-mp="selfPaid" class="${payer==='selfPaid'?'active':''}">🔒 自己付（私人）</button>
+          </div>
+          <div style="font-size:11px;margin-top:6px;color:${payer==='parentPaid'?'var(--accent)':'var(--text2)'}">
+            ${payer==='parentPaid' ? '✓ 儲存後立即同步到爸爸的「子女請款」並自動加總至本月生活費' : '🔒 僅保存在自己手機，切回「爸爸模式」完全看不到這筆！'}
+          </div>
+        </div>
+        <div class="field"><label>金額 (NT$)</label><input id="mAmt" type="number" inputmode="decimal" placeholder="例如：180" value="${box.querySelector('#mAmt')?.value || ''}" /></div>
+        <div class="field"><label>品項說明</label><input id="mTitle" type="text" placeholder="例如：午餐便當、捷運加值" value="${box.querySelector('#mTitle')?.value || ''}" /></div>
+        <div class="field">
+          <label>分類</label>
+          <div class="cat-grid">
+            ${CHILD_CATS.map(c => `<button type="button" class="cat-btn ${cat===c.id?'active':''}" data-mc="${c.id}"><span>${c.icon}</span><span>${c.id}</span></button>`).join('')}
+          </div>
+        </div>
+        <button class="btn-block btn-accent" id="mSave">儲存這筆消費</button>
+      `;
+      box.querySelector('#mClose').onclick = () => { bg.hidden = true; };
+      box.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { payer = b.dataset.mp; draw(); });
+      box.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { cat = b.dataset.mc; draw(); });
+      box.querySelector('#mSave').onclick = () => {
+        const amt = Number(box.querySelector('#mAmt').value);
+        if (!amt || amt <= 0) { toast('請輸入大於 0 的金額'); return; }
+        const title = box.querySelector('#mTitle').value.trim() || cat;
+        state.childExpenses.unshift({
+          id: 'c_' + Date.now(), owner, yr: 115, m: 11, date: '2026-11-28',
+          title, amount: amt, cat, payer, settled: false, note: payer === 'parentPaid' ? '剛即時同步' : '私人不公開'
+        });
+        if (payer === 'parentPaid') syncChildToLedger(owner, 115, 11);
+        bg.hidden = true;
+        toast(payer === 'parentPaid' ? '已記帳並即時同步到爸爸的帳本！' : '已存入私人帳本（爸爸看不到）');
+        render();
+      };
+    }
+    draw();
+  }
+
+  function openParentAddModal() {
+    const bg = document.getElementById('modalBg');
+    const box = document.getElementById('modalContent');
+    bg.hidden = false;
+    box.innerHTML = `
+      <div class="sheet-head"><h3 style="margin:0;font-size:17px">快速記一筆（民國 ${state.rocYear} 年）</h3><button class="icon-btn" id="mClose">✕</button></div>
+      <div class="field"><label>類型</label><select id="pKind"><option value="expense">支出</option><option value="income">收入</option><option value="dividend">股利</option><option value="investment">投入金額</option></select></div>
+      <div class="field"><label>分類</label><select id="pCat">${EXP_CATS.map(c => `<option value="${c.id}">${c.icon} ${c.id}</option>`).join('')}</select></div>
+      <div class="field"><label>金額 (NT$)</label><input id="pAmt" type="number" inputmode="decimal" placeholder="0" /></div>
+      <div class="field"><label>項目名稱</label><input id="pTitle" type="text" placeholder="例如：水電費、獎金" /></div>
+      <button class="btn-block btn-accent" id="pSave">儲存至年度帳本</button>
+    `;
+    box.querySelector('#mClose').onclick = () => { bg.hidden = true; };
+    box.querySelector('#pSave').onclick = () => {
+      const amt = Number(box.querySelector('#pAmt').value);
+      if (!amt || amt <= 0) { toast('請輸入有效金額'); return; }
+      const kind = box.querySelector('#pKind').value;
+      const cat = box.querySelector('#pCat').value;
+      const title = box.querySelector('#pTitle').value.trim() || cat;
+      state.entries.unshift({
+        id: 'p_' + Date.now(), yr: state.rocYear, m: 11, date: `${state.rocYear+1911}-11-28`,
+        title, kind, amount: amt, cat, isEst: false, note: '手動新增'
+      });
+      bg.hidden = true;
+      toast('已新增紀錄至年度帳本！');
+      render();
+    };
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️ 淺色' : '🌙 深色';
+    document.querySelectorAll('#roleSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.role === state.role));
+    renderTabs();
+
+    const root = document.getElementById('appRoot');
+    if (state.role !== 'parent') {
+      renderChildView(root);
+    } else if (state.parentTab === 0) {
+      renderParentOverview(root);
+    } else if (state.parentTab === 1) {
+      renderParentLedger(root);
+    } else if (state.parentTab === 2) {
+      renderParentAssets(root);
+    } else if (state.parentTab === 3) {
+      renderParentLists(root);
+    } else {
+      renderParentPlanning(root);
+    }
+  }
+
+  document.getElementById('btnTheme').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; render(); };
+  document.querySelectorAll('#roleSwitcher button').forEach(b => b.onclick = () => { state.role = b.dataset.role; render(); });
+  document.getElementById('modalBg').onclick = (e) => { if (e.target.id === 'modalBg') e.target.hidden = true; };
+
+  render();
+})();
+</script>
+</body>
+</html>
