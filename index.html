@@ -927,43 +927,74 @@
   function openChildAddModal(owner) {
     let payer = 'parentPaid';
     let cat = '餐飲飲食';
+    const studentPresets = [
+      ['午餐', '餐飲飲食'], ['晚餐', '餐飲飲食'], ['咖啡飲料', '餐飲飲食'],
+      ['捷運/高鐵', '交通出行'], ['參考書教材', '學習書籍'], ['日用品', '日常用品'], ['運動球費', '運動娛樂']
+    ];
     const bg = document.getElementById('modalBg');
     const box = document.getElementById('modalContent');
     bg.hidden = false;
 
-    function draw() {
+    function draw(keepAmt, keepTitle) {
       box.innerHTML = `
         <div class="sheet-head">
           <h3 style="margin:0;font-size:17px">新增零用錢消費（${owner==='son'?'兒子':'女兒'}）</h3>
           <button class="icon-btn" id="mClose">✕</button>
         </div>
         <div class="field">
-          <label>這筆花費由誰負擔？</label>
-          <div class="seg">
-            <button type="button" data-mp="parentPaid" class="${payer==='parentPaid'?'active':''}">🔄 爸爸付（請款）</button>
-            <button type="button" data-mp="selfPaid" class="${payer==='selfPaid'?'active':''}">🔒 自己付（私人）</button>
-          </div>
-          <div style="font-size:11px;margin-top:6px;color:${payer==='parentPaid'?'var(--accent)':'var(--text2)'}">
-            ${payer==='parentPaid' ? '✓ 儲存後立即同步到爸爸的「子女請款」並自動加總至本月生活費' : '🔒 僅保存在自己手機，切回「爸爸模式」完全看不到這筆！'}
+          <label>這筆花費由誰負擔？（一鍵點選）</label>
+          <div class="grid2">
+            <button type="button" data-mp="parentPaid" style="text-align:left;padding:12px;border-radius:14px;border:2px solid ${payer==='parentPaid'?'#4f46e5':'transparent'};background:${payer==='parentPaid'?'linear-gradient(135deg,#4338ca,#6366f1)':'var(--subtle)'};color:${payer==='parentPaid'?'#fff':'var(--text)'};cursor:pointer">
+              <div style="font-size:16px">🔄</div>
+              <div style="font-size:14px;font-weight:800;margin-top:4px">爸爸付</div>
+              <div style="font-size:10px;opacity:0.88">即時同步月底請款</div>
+            </button>
+            <button type="button" data-mp="selfPaid" style="text-align:left;padding:12px;border-radius:14px;border:2px solid ${payer==='selfPaid'?'#64748b':'transparent'};background:${payer==='selfPaid'?'#475569':'var(--subtle)'};color:${payer==='selfPaid'?'#fff':'var(--text)'};cursor:pointer">
+              <div style="font-size:16px">🔒</div>
+              <div style="font-size:14px;font-weight:800;margin-top:4px">自己付</div>
+              <div style="font-size:10px;opacity:0.88">私人帳爸爸看不到</div>
+            </button>
           </div>
         </div>
-        <div class="field"><label>金額 (NT$)</label><input id="mAmt" type="number" inputmode="decimal" placeholder="例如：180" value="${box.querySelector('#mAmt')?.value || ''}" /></div>
-        <div class="field"><label>品項說明</label><input id="mTitle" type="text" placeholder="例如：午餐便當、捷運加值" value="${box.querySelector('#mTitle')?.value || ''}" /></div>
         <div class="field">
-          <label>分類</label>
+          <label>金額 (NT$)</label>
+          <input id="mAmt" type="number" inputmode="decimal" placeholder="0" style="font-size:22px;font-weight:800;height:48px" value="${keepAmt || ''}" />
+          <div class="chips" style="margin-top:6px">
+            ${[100, 300, 500, 1000].map(v => `<button type="button" class="chip" data-cadd="${v}">+${v}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>常用項目（一鍵帶入）</label>
+          <div class="chips" style="margin-bottom:6px">
+            ${studentPresets.map(([t, c]) => `<button type="button" class="chip ${keepTitle===t?'active':''}" data-cpre="${t}" data-cprecat="${c}">${t}</button>`).join('')}
+          </div>
+          <input id="mTitle" type="text" placeholder="或自訂品項說明" value="${keepTitle || ''}" />
+        </div>
+        <div class="field">
+          <label>點選分類</label>
           <div class="cat-grid">
-            ${CHILD_CATS.map(c => `<button type="button" class="cat-btn ${cat===c.id?'active':''}" data-mc="${c.id}"><span>${c.icon}</span><span>${c.id}</span></button>`).join('')}
+            ${CHILD_CATS.map(c => `<button type="button" class="cat-btn ${cat===c.id?'active':''}" data-mc="${c.id}"><span style="font-size:18px">${c.icon}</span><span>${c.id}</span></button>`).join('')}
           </div>
         </div>
         <button class="btn-block btn-accent" id="mSave">儲存這筆消費</button>
       `;
+      const curAmt = () => box.querySelector('#mAmt')?.value || '';
+      const curTitle = () => box.querySelector('#mTitle')?.value || '';
       box.querySelector('#mClose').onclick = () => { bg.hidden = true; };
-      box.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { payer = b.dataset.mp; draw(); });
-      box.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { cat = b.dataset.mc; draw(); });
+      box.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => { payer = b.dataset.mp; draw(curAmt(), curTitle()); });
+      box.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { cat = b.dataset.mc; draw(curAmt(), curTitle()); });
+      box.querySelectorAll('[data-cadd]').forEach(b => b.onclick = () => {
+        const next = (Number(curAmt()) || 0) + Number(b.dataset.cadd);
+        box.querySelector('#mAmt').value = next;
+      });
+      box.querySelectorAll('[data-cpre]').forEach(b => b.onclick = () => {
+        cat = b.dataset.cprecat;
+        draw(curAmt(), b.dataset.cpre);
+      });
       box.querySelector('#mSave').onclick = () => {
-        const amt = Number(box.querySelector('#mAmt').value);
+        const amt = Number(curAmt());
         if (!amt || amt <= 0) { toast('請輸入大於 0 的金額'); return; }
-        const title = box.querySelector('#mTitle').value.trim() || cat;
+        const title = curTitle().trim() || cat;
         state.childExpenses.unshift({
           id: 'c_' + Date.now(), owner, yr: 115, m: 11, date: '2026-11-28',
           title, amount: amt, cat, payer, settled: false, note: payer === 'parentPaid' ? '剛即時同步' : '私人不公開'
@@ -974,36 +1005,89 @@
         render();
       };
     }
-    draw();
+    draw('', '');
   }
 
   function openParentAddModal() {
+    let kind = 'expense';
+    let cat = '生活費';
+    const presetsByKind = {
+      expense: [
+        ['房貸支出', '房貸'], ['生活費', '生活費'], ['學雜費', '教育'],
+        ['保險費', '保險'], ['房屋稅', '稅費'], ['地價稅', '稅費'],
+        ['過年紅包', '年節'], ['家族旅遊', '旅遊活動'], ['機車分期', '其他']
+      ],
+      income: [['Salary', '其他'], ['房租收入', '其他'], ['年終獎金', '其他'], ['不休假獎金', '其他']],
+      dividend: [['高息ETF季配息', '其他'], ['美債ETF配息', '其他'], ['半導體ETF配息', '其他']],
+      investment: [['ETF加碼投入', '其他'], ['定期定額投入', '其他']]
+    };
     const bg = document.getElementById('modalBg');
     const box = document.getElementById('modalContent');
     bg.hidden = false;
-    box.innerHTML = `
-      <div class="sheet-head"><h3 style="margin:0;font-size:17px">快速記一筆（民國 ${state.rocYear} 年）</h3><button class="icon-btn" id="mClose">✕</button></div>
-      <div class="field"><label>類型</label><select id="pKind"><option value="expense">支出</option><option value="income">收入</option><option value="dividend">股利</option><option value="investment">投入金額</option></select></div>
-      <div class="field"><label>分類</label><select id="pCat">${EXP_CATS.map(c => `<option value="${c.id}">${c.icon} ${c.id}</option>`).join('')}</select></div>
-      <div class="field"><label>金額 (NT$)</label><input id="pAmt" type="number" inputmode="decimal" placeholder="0" /></div>
-      <div class="field"><label>項目名稱</label><input id="pTitle" type="text" placeholder="例如：水電費、獎金" /></div>
-      <button class="btn-block btn-accent" id="pSave">儲存至年度帳本</button>
-    `;
-    box.querySelector('#mClose').onclick = () => { bg.hidden = true; };
-    box.querySelector('#pSave').onclick = () => {
-      const amt = Number(box.querySelector('#pAmt').value);
-      if (!amt || amt <= 0) { toast('請輸入有效金額'); return; }
-      const kind = box.querySelector('#pKind').value;
-      const cat = box.querySelector('#pCat').value;
-      const title = box.querySelector('#pTitle').value.trim() || cat;
-      state.entries.unshift({
-        id: 'p_' + Date.now(), yr: state.rocYear, m: 11, date: `${state.rocYear+1911}-11-28`,
-        title, kind, amount: amt, cat, isEst: false, note: '手動新增'
+
+    function draw(keepAmt, keepTitle) {
+      const presets = presetsByKind[kind] || [];
+      box.innerHTML = `
+        <div class="sheet-head"><h3 style="margin:0;font-size:17px">快速記一筆（民國 ${state.rocYear} 年）</h3><button class="icon-btn" id="mClose">✕</button></div>
+        <div class="field">
+          <label>資金類型</label>
+          <div class="seg">
+            <button type="button" data-pk="expense" class="${kind==='expense'?'active':''}">支出</button>
+            <button type="button" data-pk="income" class="${kind==='income'?'active':''}">收入</button>
+            <button type="button" data-pk="dividend" class="${kind==='dividend'?'active':''}">股利</button>
+            <button type="button" data-pk="investment" class="${kind==='investment'?'active':''}">投入</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>金額 (NT$)</label>
+          <input id="pAmt" type="number" inputmode="decimal" placeholder="0" style="font-size:22px;font-weight:800;height:48px" value="${keepAmt || ''}" />
+          <div class="chips" style="margin-top:6px">
+            ${[500, 1000, 5000, 10000].map(v => `<button type="button" class="chip" data-padd="${v}">+${v.toLocaleString('zh-TW')}</button>`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>常用項目（一鍵帶入）</label>
+          <div class="chips" style="margin-bottom:6px">
+            ${presets.map(([t, c]) => `<button type="button" class="chip ${keepTitle===t?'active':''}" data-ppre="${t}" data-pprecat="${c}">${t}</button>`).join('')}
+          </div>
+          <input id="pTitle" type="text" placeholder="或自訂名稱（如：房貸、生活費、學雜費）" value="${keepTitle || ''}" />
+        </div>
+        ${kind === 'expense' ? `
+          <div class="field">
+            <label>點選支出分類（3×3 快速按鈕）</label>
+            <div class="cat-grid" style="grid-template-columns:repeat(3,1fr)">
+              ${EXP_CATS.map(c => `<button type="button" class="cat-btn ${cat===c.id?'active':''}" data-pcat="${c.id}"><span style="font-size:18px">${c.icon}</span><span>${c.id}</span></button>`).join('')}
+            </div>
+          </div>` : ''}
+        <button class="btn-block btn-accent" id="pSave">儲存至年度帳本</button>
+      `;
+      const curAmt = () => box.querySelector('#pAmt')?.value || '';
+      const curTitle = () => box.querySelector('#pTitle')?.value || '';
+      box.querySelector('#mClose').onclick = () => { bg.hidden = true; };
+      box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { kind = b.dataset.pk; draw(curAmt(), ''); });
+      box.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { cat = b.dataset.pcat; draw(curAmt(), curTitle()); });
+      box.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => {
+        const next = (Number(curAmt()) || 0) + Number(b.dataset.padd);
+        box.querySelector('#pAmt').value = next;
       });
-      bg.hidden = true;
-      toast('已新增紀錄至年度帳本！');
-      render();
-    };
+      box.querySelectorAll('[data-ppre]').forEach(b => b.onclick = () => {
+        if (kind === 'expense') cat = b.dataset.pprecat;
+        draw(curAmt(), b.dataset.ppre);
+      });
+      box.querySelector('#pSave').onclick = () => {
+        const amt = Number(curAmt());
+        if (!amt || amt <= 0) { toast('請輸入有效金額'); return; }
+        const title = curTitle().trim() || cat;
+        state.entries.unshift({
+          id: 'p_' + Date.now(), yr: state.rocYear, m: 11, date: `${state.rocYear+1911}-11-28`,
+          title, kind, amount: amt, cat: kind === 'expense' ? cat : '其他', isEst: false, note: '手動新增'
+        });
+        bg.hidden = true;
+        toast('已新增紀錄至年度帳本！');
+        render();
+      };
+    }
+    draw('', '');
   }
 
   function render() {
